@@ -1,17 +1,21 @@
 {
   "expo": {
-    "name": "SegurancaDigitalApp",
-    "slug": "SegurancaDigitalApp",
-    "version": "1.0.0",
+    "name": "Guardião Digital",
+    "slug": "guardiao-digital",
+    "scheme": "guardiao",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#05070D",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.guardiaodigital.app"
     },
     "android": {
+      "package": "com.guardiaodigital.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#05070D",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -19,6 +23,20 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#05070D"
+        }
+      ],
+      "expo-status-bar"
+    ]
   }
 }

@@ -30,7 +30,8 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# local env files (o .env tem as chaves do Supabase; o .env.example é que vai para o git)
+.env
 .env*.local
 
 # typescript
