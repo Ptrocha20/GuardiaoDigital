@@ -9,7 +9,7 @@ React Native com o Expo, com a mesma organização da MissaoApp (Vecta).
 Precisas do [Node.js](https://nodejs.org) (já tens).
 
 ```bash
-cd "Guardiao Digital"
+cd GuardiaoDigital
 npm install        # só na primeira vez
 npx expo start     # arranca o servidor de desenvolvimento
 ```
