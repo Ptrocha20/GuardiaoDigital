@@ -10,9 +10,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { PACKETS, shuffle } from '../../data/content';
-import { Button, GameHeader, Label, Pill, PressScale } from '../../components/ui';
+import { Button, GameHeader, Glitch, Label, Pill, PressScale } from '../../components/ui';
 import Icon from '../../components/Icon';
-import { alpha, colors, fonts, glow, radius, space, type } from '../../theme';
+import { alpha, colors, fonts, radius, space, type } from '../../theme';
 
 const LIVES = 3;
 const START_MS = 7000;
@@ -21,15 +21,15 @@ const STEP_MS = 260;
 const PACKET_H = 112;
 const CORE_H = 86;
 
+const decisionLabel = { fontFamily: fonts.display[800], fontSize: 26, letterSpacing: 0.4, textTransform: 'uppercase' };
+
 function Intro({ onStart, best }) {
   return (
-    <View style={{ flex: 1, padding: space.xl, justifyContent: 'center', gap: space.xl }}>
-      <View style={[{ alignSelf: 'center', width: 112, height: 112, borderRadius: 56, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(colors.danger, 0.12), borderWidth: 2, borderColor: colors.danger }, glow(colors.danger, 0.6)]}>
-        <Icon name="shield" size={52} color={colors.danger} />
-      </View>
-      <View style={{ gap: space.sm, alignItems: 'center' }}>
-        <Text style={type.display}>Firewall</Text>
-        <Text style={[type.bodyMuted, { textAlign: 'center' }]}>Tu és a firewall. Cada pacote traz um hábito digital.</Text>
+    <View style={{ flex: 1, padding: space.xl, justifyContent: 'flex-end', gap: space.xl }}>
+      <View style={{ gap: space.sm }}>
+        <Icon name="shield" size={40} color={colors.danger} />
+        <Glitch style={type.display} offset={3}>Firewall</Glitch>
+        <Text style={type.bodyMuted}>Tu és a firewall. Cada pacote traz um hábito digital.</Text>
       </View>
       <View style={{ gap: space.md }}>
         {[
@@ -46,7 +46,7 @@ function Intro({ onStart, best }) {
       </View>
       <View style={{ gap: space.sm }}>
         <Button color={colors.danger} icon="play" onPress={onStart}>Ativar firewall</Button>
-        {best ? <Text style={[type.small, { textAlign: 'center' }]}>O teu recorde: {best}</Text> : null}
+        {best ? <Label>O teu recorde: {best}</Label> : null}
       </View>
     </View>
   );
@@ -187,7 +187,7 @@ export default function FirewallScreen({ onBack, onFinish, best }) {
 
       <View style={{ flex: 1, margin: space.lg, marginBottom: space.md }} onLayout={(e) => setTrackH(e.nativeEvent.layout.height)}>
         {/* Pista */}
-        <View style={{ position: 'absolute', top: 0, bottom: CORE_H / 2, left: '50%', width: 2, marginLeft: -1, backgroundColor: alpha(colors.cyan, 0.2) }} />
+        <View style={{ position: 'absolute', top: 0, bottom: CORE_H, left: '50%', width: 1, backgroundColor: alpha(colors.cyan, 0.25) }} />
 
         {trackH ? (
           <Animated.View style={{
@@ -198,10 +198,10 @@ export default function FirewallScreen({ onBack, onFinish, best }) {
               { scale: exit.interpolate({ inputRange: [0, 1], outputRange: [1, lastAllow ? 0.6 : 1.25] }) },
             ],
           }}>
-            <View style={[{
-              flex: 1, borderRadius: radius.lg, padding: space.lg, justifyContent: 'center', gap: 6,
-              backgroundColor: colors.surface2, borderWidth: 1.5, borderColor: alpha(colors.cyan, 0.6),
-            }, glow(colors.cyan, 0.35)]}>
+            <View style={{
+              flex: 1, borderRadius: radius.sm, padding: space.lg, justifyContent: 'center', gap: 6,
+              backgroundColor: colors.surface2, borderWidth: 1, borderColor: alpha(colors.cyan, 0.6),
+            }}>
               <Label color={colors.cyan}>pacote #{String(i + 1).padStart(3, '0')}</Label>
               <Text style={[type.heading, { fontSize: 18, lineHeight: 24 }]} numberOfLines={3}>{packet.text}</Text>
             </View>
@@ -209,25 +209,25 @@ export default function FirewallScreen({ onBack, onFinish, best }) {
         ) : null}
 
         {/* Núcleo */}
-        <Animated.View style={[{
-          position: 'absolute', bottom: 0, left: 0, right: 0, height: CORE_H, borderRadius: radius.xl,
+        <View style={{
+          position: 'absolute', bottom: 0, left: 0, right: 0, height: CORE_H, borderRadius: radius.sm,
           alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm,
-          backgroundColor: alpha(colors.neon, 0.08), borderWidth: 1.5, borderColor: alpha(colors.neon, 0.5),
-        }, glow(colors.neon, 0.4)]}>
-          <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, borderRadius: radius.xl, backgroundColor: colors.danger, opacity: corePulse.interpolate({ inputRange: [0, 1], outputRange: [0, 0.45] }) }} />
-          <Icon name="shield-check" size={26} color={colors.neon} />
-          <Text style={{ fontFamily: fonts.mono[700], color: colors.neon, letterSpacing: 2 }}>NÚCLEO DA REDE</Text>
-        </Animated.View>
+          backgroundColor: alpha(colors.neon, 0.06), borderWidth: 1, borderColor: alpha(colors.neon, 0.5),
+        }}>
+          <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: colors.danger, opacity: corePulse.interpolate({ inputRange: [0, 1], outputRange: [0, 0.45] }) }} />
+          <Icon name="shield-check" size={24} color={colors.neon} />
+          <Text style={{ fontFamily: fonts.mono[600], fontSize: 13, color: colors.neon, letterSpacing: 2 }}>NÚCLEO DA REDE</Text>
+        </View>
 
         {feedback ? (
           <View pointerEvents="none" style={{ position: 'absolute', top: '30%', left: 0, right: 0, alignItems: 'center' }}>
-            <View style={{ maxWidth: 320, padding: space.lg, borderRadius: radius.lg, backgroundColor: colors.bgRaised, borderWidth: 1.5, borderColor: fbColor, gap: 6, alignItems: 'center' }}>
+            <View style={{ maxWidth: 320, padding: space.lg, borderRadius: radius.sm, backgroundColor: colors.bgRaised, borderWidth: 1, borderColor: fbColor, gap: 6 }}>
               {feedback.kind === 'ok' ? (
-                <Text style={{ fontFamily: fonts.mono[700], fontSize: 28, color: colors.neon }}>{feedback.text}</Text>
+                <Text style={{ fontFamily: fonts.display[900], fontSize: 44, lineHeight: 48, color: colors.neon }}>{feedback.text}</Text>
               ) : (
                 <>
-                  <Text style={[type.heading, { color: colors.danger }]}>{feedback.title || 'Decisão errada'}</Text>
-                  <Text style={[type.body, { textAlign: 'center' }]}>{feedback.text}</Text>
+                  <Glitch offset={1} style={{ fontFamily: fonts.display[800], fontSize: 26, lineHeight: 30, textTransform: 'uppercase', color: colors.text }}>{feedback.title || 'Decisão errada'}</Glitch>
+                  <Text style={type.body}>{feedback.text}</Text>
                 </>
               )}
             </View>
@@ -237,17 +237,17 @@ export default function FirewallScreen({ onBack, onFinish, best }) {
 
       <View style={{ flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingBottom: space.lg }}>
         <PressScale onPress={() => decide(false)} disabled={!!feedback} haptic={false} accessibilityLabel="Bloquear" containerStyle={{ flex: 1 }}
-          style={{ height: 72, borderRadius: radius.lg, backgroundColor: alpha(colors.danger, 0.14), borderWidth: 2, borderColor: colors.danger, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }}>
-          <Icon name="x" size={26} color={colors.danger} strokeWidth={3} />
-          <Text style={{ fontFamily: fonts.sans[700], fontSize: 18, color: colors.danger }}>Bloquear</Text>
+          style={{ height: 72, borderRadius: radius.sm, backgroundColor: alpha(colors.danger, 0.08), borderWidth: 1.5, borderColor: colors.danger, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }}>
+          <Icon name="x" size={24} color={colors.danger} strokeWidth={3} />
+          <Text style={[decisionLabel, { color: colors.danger }]}>Bloquear</Text>
         </PressScale>
         <PressScale onPress={() => decide(true)} disabled={!!feedback} haptic={false} accessibilityLabel="Permitir" containerStyle={{ flex: 1 }}
-          style={{ height: 72, borderRadius: radius.lg, backgroundColor: alpha(colors.neon, 0.14), borderWidth: 2, borderColor: colors.neon, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }}>
-          <Icon name="check" size={26} color={colors.neon} strokeWidth={3} />
-          <Text style={{ fontFamily: fonts.sans[700], fontSize: 18, color: colors.neon }}>Permitir</Text>
+          style={{ height: 72, borderRadius: radius.sm, backgroundColor: alpha(colors.neon, 0.08), borderWidth: 1.5, borderColor: colors.neon, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }}>
+          <Icon name="check" size={24} color={colors.neon} strokeWidth={3} />
+          <Text style={[decisionLabel, { color: colors.neon }]}>Permitir</Text>
         </PressScale>
       </View>
-      <Text style={[type.small, { textAlign: 'center', paddingBottom: space.md, color: colors.textFaint }]}>{correct} {correct === 1 ? 'certo' : 'certos'}</Text>
+      <Label style={{ paddingHorizontal: space.lg, paddingBottom: space.md }}>{correct} {correct === 1 ? 'certo' : 'certos'}</Label>
     </Animated.View>
   );
 }

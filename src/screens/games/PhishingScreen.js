@@ -8,24 +8,26 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, ScrollView, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { MESSAGES, shuffle } from '../../data/content';
-import { Button, GameHeader, Label, Pill, PressScale } from '../../components/ui';
+import { Button, GameHeader, Glitch, Label, Pill, PressScale } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { alpha, colors, fonts, radius, space, type } from '../../theme';
 
 const ROUND = 8;
 
+const decisionLabel = { fontFamily: fonts.display[800], fontSize: 24, letterSpacing: 0.4, textTransform: 'uppercase' };
+
 function MessageCard({ message }) {
   const sms = message.kind === 'sms';
   return (
-    <View style={{ borderRadius: radius.xl, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, backgroundColor: colors.surface2, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+    <View style={{ borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm + 2, borderBottomWidth: 1, borderBottomColor: colors.border }}>
         <Icon name={sms ? 'sms' : 'mail'} size={16} color={colors.cyan} />
         <Label color={colors.cyan}>{sms ? 'Mensagem' : 'Email'}</Label>
       </View>
       <View style={{ padding: space.lg, gap: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: fonts.sans[700], color: colors.textMuted, fontSize: 16 }}>{message.from.replace(/[^A-Za-zÀ-ú+]/g, '').charAt(0) || '?'}</Text>
+          <View style={{ width: 40, height: 40, borderRadius: radius.sm, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fonts.display[800], color: colors.textMuted, fontSize: 22, lineHeight: 26 }}>{message.from.replace(/[^A-Za-zÀ-ú+]/g, '').charAt(0) || '?'}</Text>
           </View>
           <View style={{ flex: 1 }}>
             <Text style={type.heading} numberOfLines={1}>{message.from.split(' <')[0]}</Text>
@@ -36,7 +38,7 @@ function MessageCard({ message }) {
         </View>
         {message.subject ? <Text style={[type.heading, { fontSize: 16 }]}>{message.subject}</Text> : null}
         {sms ? (
-          <View style={{ alignSelf: 'flex-start', maxWidth: '92%', padding: space.md, borderRadius: radius.lg, borderTopLeftRadius: 4, backgroundColor: colors.surface2 }}>
+          <View style={{ alignSelf: 'flex-start', maxWidth: '92%', padding: space.md, borderRadius: radius.xl, borderTopLeftRadius: 0, backgroundColor: colors.surface2 }}>
             <Text style={type.body}>{message.body}</Text>
           </View>
         ) : (
@@ -84,6 +86,9 @@ export default function PhishingScreen({ onBack, onFinish }) {
   }
 
   const verdictColor = message.phishing ? colors.danger : colors.neon;
+  const resultColor = right ? colors.neon : colors.danger;
+  const resultStyle = { fontFamily: fonts.display[800], fontSize: 26, lineHeight: 30, textTransform: 'uppercase', color: right ? colors.neon : colors.text };
+  const resultText = `${right ? 'Bem visto!' : message.phishing ? 'Caíste na burla!' : 'Falso alarme!'} Era ${message.phishing ? 'phishing' : 'legítima'}.`;
 
   return (
     <View style={{ flex: 1 }}>
@@ -98,24 +103,24 @@ export default function PhishingScreen({ onBack, onFinish }) {
         {!answered ? (
           <View style={{ flexDirection: 'row', gap: space.md }}>
             <PressScale onPress={() => decide(false)} haptic={false} accessibilityLabel="Legítima" containerStyle={{ flex: 1 }}
-              style={{ height: 64, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.neon, backgroundColor: alpha(colors.neon, 0.12), alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }}>
+              style={{ height: 64, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.neon, backgroundColor: alpha(colors.neon, 0.08), alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }}>
               <Icon name="shield-check" color={colors.neon} />
-              <Text style={{ fontFamily: fonts.sans[700], fontSize: 17, color: colors.neon }}>Legítima</Text>
+              <Text style={[decisionLabel, { color: colors.neon }]}>Legítima</Text>
             </PressScale>
             <PressScale onPress={() => decide(true)} haptic={false} accessibilityLabel="Phishing" containerStyle={{ flex: 1 }}
-              style={{ height: 64, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.danger, backgroundColor: alpha(colors.danger, 0.12), alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }}>
+              style={{ height: 64, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.danger, backgroundColor: alpha(colors.danger, 0.08), alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }}>
               <Icon name="fish" color={colors.danger} />
-              <Text style={{ fontFamily: fonts.sans[700], fontSize: 17, color: colors.danger }}>Phishing</Text>
+              <Text style={[decisionLabel, { color: colors.danger }]}>Phishing</Text>
             </PressScale>
           </View>
         ) : (
-          <Animated.View style={{ gap: space.md, opacity: reveal, transform: [{ translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
-            <View style={{ padding: space.lg, borderRadius: radius.lg, gap: space.md, borderWidth: 1, borderColor: alpha(verdictColor, 0.4), backgroundColor: alpha(verdictColor, 0.08) }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <Icon name={right ? 'check' : 'x'} color={right ? colors.neon : colors.danger} strokeWidth={3} />
-                <Text style={[type.heading, { color: right ? colors.neon : colors.danger }]}>
-                  {right ? 'Bem visto!' : message.phishing ? 'Caíste na burla!' : 'Falso alarme!'} Era {message.phishing ? 'phishing' : 'legítima'}.
-                </Text>
+          <Animated.View style={{ gap: space.lg, opacity: reveal, transform: [{ translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
+            <View style={{ borderTopWidth: 2, borderTopColor: resultColor, paddingTop: space.md, gap: space.md }}>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
+                <Icon name={right ? 'check' : 'x'} size={24} color={resultColor} strokeWidth={3} />
+                <View style={{ flex: 1 }}>
+                  {right ? <Text style={resultStyle}>{resultText}</Text> : <Glitch style={resultStyle} offset={1}>{resultText}</Glitch>}
+                </View>
               </View>
               {message.flags.map((flag) => (
                 <View key={flag} style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>

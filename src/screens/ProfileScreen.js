@@ -7,31 +7,33 @@ import { useAuth } from '../data/AuthContext';
 import { useProgress } from '../data/ProgressContext';
 import { ACHIEVEMENTS, currentStreak, levelInfo, totalStars } from '../data/progression';
 import { nameError } from '../data/validation';
-import { Button, Card, Field, Label } from '../components/ui';
+import { Button, Card, Field, Label, Readout } from '../components/ui';
 import Icon from '../components/Icon';
-import { alpha, colors, fonts, glow, radius, space, type } from '../theme';
+import { alpha, colors, fonts, radius, space, type } from '../theme';
+
+/* Grelha de 3 colunas desenhada com linhas finas: cada célula fecha a direita e o fundo. */
+function Grid({ children }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1, borderLeftWidth: 1, borderColor: colors.border }}>
+      {children}
+    </View>
+  );
+}
+
+const cell = { width: '33.333%', padding: space.md, borderRightWidth: 1, borderBottomWidth: 1, borderColor: colors.border };
 
 function Stat({ label, value, color = colors.text }) {
-  return (
-    <Card style={{ flex: 1, minWidth: '45%', gap: 4, padding: space.md }}>
-      <Text style={{ fontFamily: fonts.mono[700], fontSize: 24, color }}>{value}</Text>
-      <Text style={type.small}>{label}</Text>
-    </Card>
-  );
+  return <Readout value={value} label={label} color={color} style={cell} />;
 }
 
 function Medal({ achievement, earned }) {
   return (
-    <View style={{ width: '31%', alignItems: 'center', gap: 6, opacity: earned ? 1 : 0.4 }}
-      accessibilityLabel={`${achievement.title}: ${achievement.desc}${earned ? '' : ' (por desbloquear)'}`}>
-      <View style={[{
-        width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center',
-        backgroundColor: earned ? alpha(colors.amber, 0.15) : colors.surface,
-        borderWidth: 2, borderColor: earned ? colors.amber : colors.border,
-      }, earned && glow(colors.amber, 0.5)]}>
-        <Icon name={earned ? achievement.icon : 'lock'} size={26} color={earned ? colors.amber : colors.textFaint} />
-      </View>
-      <Text style={[type.small, { textAlign: 'center', color: earned ? colors.text : colors.textMuted }]} numberOfLines={2}>{achievement.title}</Text>
+    <View
+      style={[cell, { gap: space.sm, minHeight: 104, backgroundColor: earned ? alpha(colors.amber, 0.06) : 'transparent' }]}
+      accessibilityLabel={`${achievement.title}: ${achievement.desc}${earned ? '' : ' (por desbloquear)'}`}
+    >
+      <Icon name={earned ? achievement.icon : 'lock'} size={24} color={earned ? colors.amber : colors.textFaint} />
+      <Text style={[type.small, { color: earned ? colors.text : colors.textMuted }]} numberOfLines={2}>{achievement.title}</Text>
     </View>
   );
 }
@@ -59,38 +61,35 @@ export default function ProfileScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.lg, paddingBottom: space.xxl }}>
-      <View style={{ alignItems: 'center', gap: space.sm, paddingTop: space.md }}>
-        <View style={[{
-          width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center',
-          backgroundColor: alpha(colors.neon, 0.12), borderWidth: 2, borderColor: colors.neon,
-        }, glow(colors.neon, 0.6)]}>
-          <Text style={{ fontFamily: fonts.sans[700], fontSize: 40, color: colors.neon }}>{user.name.charAt(0).toUpperCase()}</Text>
+    <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingTop: space.sm }}>
+        <View style={{ width: 76, height: 76, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.text }}>
+          <Text style={{ fontFamily: fonts.display[900], fontSize: 48, lineHeight: 52, color: colors.onNeon }}>{user.name.charAt(0).toUpperCase()}</Text>
         </View>
-        <Text style={type.title}>{user.name}</Text>
-        <Text style={type.small}>{user.email}</Text>
-        <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-          <Label color={colors.neon}>{lvl.rank}</Label>
-          <Label>· nível {lvl.level}</Label>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={type.title} numberOfLines={2}>{user.name}</Text>
+          <Text style={[type.small, { fontFamily: fonts.mono[400] }]} numberOfLines={1}>{user.email}</Text>
+          <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+            <Label color={colors.text}>{lvl.rank}</Label>
+            <Label>· nível {lvl.level}</Label>
+          </View>
         </View>
       </View>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+      <Grid>
         <Stat label="XP total" value={progress.xp} color={colors.neon} />
         <Stat label="Precisão" value={`${accuracy}%`} color={colors.cyan} />
         <Stat label="Estrelas" value={`${totalStars(progress)}/15`} color={colors.amber} />
-        <Stat label="Streak" value={`${currentStreak(progress.streak)} 🔥`} />
+        <Stat label="Streak" value={currentStreak(progress.streak)} />
         <Stat label="Jogos" value={progress.stats.games} />
         <Stat label="Recorde Firewall" value={progress.best.firewall} color={colors.danger} />
-      </View>
+      </Grid>
 
       <View style={{ gap: space.md }}>
         <Label>Conquistas · {progress.achievements.length}/{ACHIEVEMENTS.length}</Label>
-        <Card>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.lg }}>
-            {ACHIEVEMENTS.map((a) => <Medal key={a.id} achievement={a} earned={progress.achievements.includes(a.id)} />)}
-          </View>
-        </Card>
+        <Grid>
+          {ACHIEVEMENTS.map((a) => <Medal key={a.id} achievement={a} earned={progress.achievements.includes(a.id)} />)}
+        </Grid>
       </View>
 
       <View style={{ gap: space.md }}>
@@ -108,11 +107,10 @@ export default function ProfileScreen() {
         )}
         <Button variant="secondary" icon="logout" onPress={signOut}>Terminar sessão</Button>
         <Button variant="danger" onPress={confirmReset}>Repor progresso</Button>
-        <Text style={[type.small, { textAlign: 'center', color: colors.textFaint }]}>
+        <Text style={[type.small, { color: colors.textFaint }]}>
           {auth.AUTH_MODE === 'supabase' ? 'Progresso guardado na nuvem' : 'Modo local: progresso só neste telemóvel'}
         </Text>
       </View>
-      <View style={{ height: radius.sm }} />
     </ScrollView>
   );
 }

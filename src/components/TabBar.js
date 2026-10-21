@@ -1,11 +1,11 @@
-/* Barra de separadores em baixo, com o separador ativo a brilhar. */
+/* Barra de separadores em baixo: o separador ativo acende o seu troço da linha de cima. */
 
 import React from 'react';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from './Icon';
 import { PressScale } from './ui';
-import { alpha, colors, fonts } from '../theme';
+import { colors, fonts } from '../theme';
 
 export default function TabBar({ items, value, onChange }) {
   const insets = useSafeAreaInsets();
@@ -13,27 +13,24 @@ export default function TabBar({ items, value, onChange }) {
     <View
       accessibilityRole="tablist"
       style={{
-        flexDirection: 'row', backgroundColor: alpha(colors.bgRaised, 0.96), borderTopWidth: 1, borderTopColor: colors.border,
-        paddingBottom: Math.max(insets.bottom, 10), paddingTop: 10, paddingHorizontal: 8,
+        flexDirection: 'row', backgroundColor: colors.bgRaised, borderTopWidth: 1, borderTopColor: colors.border,
+        paddingBottom: Math.max(insets.bottom, 10),
       }}
     >
       {items.map((item) => {
         const active = item.value === value;
+        const tint = active ? colors.text : colors.textFaint;
         return (
           <View key={item.value} style={{ flex: 1 }}>
             <PressScale
               onPress={() => onChange(item.value)}
               accessibilityRole="tab"
               accessibilityLabel={item.label}
-              style={{ alignItems: 'center', gap: 4, paddingVertical: 4 }}
+              style={{ alignItems: 'center', gap: 5, paddingBottom: 4 }}
             >
-              <View style={{
-                width: 52, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center',
-                backgroundColor: active ? alpha(colors.neon, 0.14) : 'transparent',
-              }}>
-                <Icon name={item.icon} size={22} color={active ? colors.neon : colors.textFaint} />
-              </View>
-              <Text style={{ fontFamily: fonts.sans[600], fontSize: 12, color: active ? colors.neon : colors.textFaint }}>{item.label}</Text>
+              <View style={{ alignSelf: 'stretch', height: 2, marginTop: -1, marginBottom: 8, backgroundColor: active ? colors.text : 'transparent' }} />
+              <Icon name={item.icon} size={22} color={tint} />
+              <Text style={{ fontFamily: fonts.mono[500], fontSize: 10, letterSpacing: 1.4, textTransform: 'uppercase', color: tint }}>{item.label}</Text>
             </PressScale>
           </View>
         );

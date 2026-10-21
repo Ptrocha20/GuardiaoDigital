@@ -8,7 +8,7 @@ import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import * as auth from '../data/auth';
 import { emailError, nameError, passwordError, passwordStrength } from '../data/validation';
-import { Button, Field, GameHeader, Label, PressScale } from '../components/ui';
+import { Button, Field, GameHeader, Glitch, PressScale } from '../components/ui';
 import Icon from '../components/Icon';
 import Logo from '../components/Logo';
 import { alpha, colors, fonts, radius, space, type } from '../theme';
@@ -28,8 +28,8 @@ function FormError({ message }) {
   if (!message) return null;
   return (
     <View accessibilityRole="alert" style={{
-      flexDirection: 'row', gap: space.sm, alignItems: 'center', padding: space.md, borderRadius: radius.md,
-      backgroundColor: alpha(colors.danger, 0.1), borderWidth: 1, borderColor: alpha(colors.danger, 0.35),
+      flexDirection: 'row', gap: space.sm, alignItems: 'center', padding: space.md, borderRadius: radius.sm,
+      borderWidth: 1, borderColor: alpha(colors.danger, 0.5),
     }}>
       <Icon name="alert" size={18} color={colors.danger} />
       <Text style={[type.small, { color: colors.danger, flex: 1 }]}>{message}</Text>
@@ -68,9 +68,9 @@ function StrengthMeter({ password }) {
   const s = STRENGTH[score];
   return (
     <View style={{ gap: 6, marginTop: -6 }}>
-      <View style={{ flexDirection: 'row', gap: 4 }}>
+      <View style={{ flexDirection: 'row', gap: 2 }}>
         {[0, 1, 2, 3].map((i) => (
-          <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < score ? s.color : colors.surface2 }} />
+          <View key={i} style={{ flex: 1, height: 4, backgroundColor: i < score ? s.color : colors.borderStrong }} />
         ))}
       </View>
       <Text style={[type.small, { color: s.color }]}>{s.label}{score < 3 ? ' · experimenta uma frase longa' : ''}</Text>
@@ -81,16 +81,13 @@ function StrengthMeter({ password }) {
 function Welcome({ go }) {
   const [busy, setBusy] = useState(false);
   return (
-    <View style={{ flex: 1, padding: space.xl, justifyContent: 'space-between' }}>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
-        <Logo size={128} pulse />
-        <View style={{ alignItems: 'center', gap: space.sm }}>
-          <Label color={colors.neon}>// sistema online</Label>
-          <Text style={[type.display, { textAlign: 'center' }]}>Guardião{'\n'}Digital</Text>
-          <Text style={[type.bodyMuted, { textAlign: 'center', maxWidth: 300 }]}>
-            Treina o teu instinto contra phishing, malware e burlas online. Uma missão de cada vez.
-          </Text>
-        </View>
+    <View style={{ flex: 1, padding: space.xl, gap: space.xl }}>
+      <Logo size={56} pulse />
+      <View style={{ flex: 1, justifyContent: 'flex-end', gap: space.lg }}>
+        <Glitch style={[type.display, { fontSize: 68, lineHeight: 72 }]} offset={3}>Guardião{'\n'}Digital</Glitch>
+        <Text style={[type.bodyMuted, { maxWidth: 320 }]}>
+          Treina o teu instinto contra phishing, malware e burlas online. Uma missão de cada vez.
+        </Text>
       </View>
       <View style={{ gap: space.md }}>
         <Button icon="shield-check" onPress={() => go('signUp')}>Começar missão</Button>
@@ -192,7 +189,7 @@ function CodeStep({ email, onBack, title, intro, onSubmit, onResend, children })
       ) : null}
       <Field
         label="Código" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} placeholder="000000"
-        autoComplete="one-time-code" style={{ flex: 1, color: colors.text, fontFamily: fonts.mono[700], fontSize: 24, letterSpacing: 8 }}
+        autoComplete="one-time-code" style={{ flex: 1, color: colors.text, fontFamily: fonts.mono[600], fontSize: 24, letterSpacing: 8 }}
       />
       {children}
       <FormError message={error} />

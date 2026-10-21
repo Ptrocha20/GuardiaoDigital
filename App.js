@@ -4,13 +4,15 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 // Um import por peso: o índice do pacote traria todos os pesos para dentro da app.
-import { SpaceGrotesk_400Regular } from '@expo-google-fonts/space-grotesk/400Regular';
-import { SpaceGrotesk_500Medium } from '@expo-google-fonts/space-grotesk/500Medium';
-import { SpaceGrotesk_600SemiBold } from '@expo-google-fonts/space-grotesk/600SemiBold';
-import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
-import { JetBrainsMono_400Regular } from '@expo-google-fonts/jetbrains-mono/400Regular';
-import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono/500Medium';
-import { JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono/700Bold';
+import { BigShoulders_700Bold } from '@expo-google-fonts/big-shoulders/700Bold';
+import { BigShoulders_800ExtraBold } from '@expo-google-fonts/big-shoulders/800ExtraBold';
+import { BigShoulders_900Black } from '@expo-google-fonts/big-shoulders/900Black';
+import { IBMPlexSans_400Regular } from '@expo-google-fonts/ibm-plex-sans/400Regular';
+import { IBMPlexSans_500Medium } from '@expo-google-fonts/ibm-plex-sans/500Medium';
+import { IBMPlexSans_600SemiBold } from '@expo-google-fonts/ibm-plex-sans/600SemiBold';
+import { IBMPlexMono_400Regular } from '@expo-google-fonts/ibm-plex-mono/400Regular';
+import { IBMPlexMono_500Medium } from '@expo-google-fonts/ibm-plex-mono/500Medium';
+import { IBMPlexMono_600SemiBold } from '@expo-google-fonts/ibm-plex-mono/600SemiBold';
 
 import { AuthProvider, useAuth } from './src/data/AuthContext';
 import { ProgressProvider, useProgress } from './src/data/ProgressContext';
@@ -38,7 +40,7 @@ function Splash() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', gap: 28 }}>
       <Logo size={112} pulse />
-      <ActivityIndicator color={colors.neon} accessibilityLabel="A carregar" />
+      <ActivityIndicator color={colors.text} accessibilityLabel="A carregar" />
     </View>
   );
 }
@@ -136,8 +138,9 @@ function Gate({ fontsLoaded }) {
 
 export default function App() {
   const [fontsLoaded] = useFonts({
-    SpaceGrotesk_400Regular, SpaceGrotesk_500Medium, SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold,
-    JetBrainsMono_400Regular, JetBrainsMono_500Medium, JetBrainsMono_700Bold,
+    BigShoulders_700Bold, BigShoulders_800ExtraBold, BigShoulders_900Black,
+    IBMPlexSans_400Regular, IBMPlexSans_500Medium, IBMPlexSans_600SemiBold,
+    IBMPlexMono_400Regular, IBMPlexMono_500Medium, IBMPlexMono_600SemiBold,
   });
 
   return (

@@ -10,7 +10,7 @@ import * as Haptics from 'expo-haptics';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { SECTORS } from '../../data/content';
 import { useProgress } from '../../data/ProgressContext';
-import { Button, Card, GameHeader, IconTile, Label } from '../../components/ui';
+import { Block, Button, GameHeader, Label } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { alpha, colors, space, type } from '../../theme';
 
@@ -55,9 +55,9 @@ export default function RouletteScreen({ onBack, onPlay }) {
     <View style={{ flex: 1 }}>
       <GameHeader title="Roleta diária" onBack={onBack} />
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.lg, gap: space.xl }}>
-        <View style={{ alignItems: 'center', gap: space.xs }}>
+        <View style={{ alignSelf: 'stretch', gap: space.xs }}>
           <Label color={colors.violet}>XP a dobrar</Label>
-          <Text style={[type.title, { textAlign: 'center' }]}>{spinAvailable ? 'Gira para escolher a missão de hoje' : 'Já usaste a roleta hoje'}</Text>
+          <Text style={type.title}>{spinAvailable ? 'Gira para escolher a missão de hoje' : 'Já usaste a roleta hoje'}</Text>
         </View>
 
         <View style={{ width: SIZE, height: SIZE + 18, alignItems: 'center' }}>
@@ -70,9 +70,9 @@ export default function RouletteScreen({ onBack, onPlay }) {
             <Svg width={SIZE} height={SIZE}>
               <Circle cx={R} cy={R} r={R - 1} fill={colors.surface} stroke={colors.borderStrong} strokeWidth={2} />
               {SECTORS.map((s, k) => (
-                <Path key={s.id} d={slicePath(k)} fill={alpha(s.color, 0.22)} stroke={s.color} strokeWidth={1.5} />
+                <Path key={s.id} d={slicePath(k)} fill={alpha(s.color, 0.18)} stroke={s.color} strokeWidth={1} />
               ))}
-              <Circle cx={R} cy={R} r={34} fill={colors.bgRaised} stroke={colors.violet} strokeWidth={2} />
+              <Circle cx={R} cy={R} r={34} fill={colors.bg} stroke={colors.violet} strokeWidth={1.5} />
             </Svg>
             {SECTORS.map((s, k) => {
               const angle = k * SLICE + SLICE / 2;
@@ -90,15 +90,15 @@ export default function RouletteScreen({ onBack, onPlay }) {
         </View>
 
         {picked ? (
-          <Card accent={picked.color} style={{ alignSelf: 'stretch' }}>
+          <Block color={picked.color} style={{ alignSelf: 'stretch' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-              <IconTile name={picked.icon} color={picked.color} size={52} />
-              <View style={{ flex: 1 }}>
-                <Label color={picked.color}>Missão sorteada</Label>
-                <Text style={type.title}>{picked.name}</Text>
+              <View style={{ flex: 1, gap: space.xs }}>
+                <Label color={colors.onNeon}>Missão sorteada</Label>
+                <Text style={[type.display, { fontSize: 40, lineHeight: 44, color: colors.onNeon }]}>{picked.name}</Text>
               </View>
+              <Icon name={picked.icon} size={36} color={colors.onNeon} />
             </View>
-          </Card>
+          </Block>
         ) : null}
 
         <View style={{ alignSelf: 'stretch' }}>
@@ -110,7 +110,7 @@ export default function RouletteScreen({ onBack, onPlay }) {
             <Button color={colors.violet} icon="spin" onPress={spin} loading={spinning}>Girar a roleta</Button>
           )}
           {!spinAvailable && !picked ? (
-            <Text style={[type.small, { textAlign: 'center', marginTop: space.sm }]}>Podes girar à mesma, mas o bónus volta amanhã.</Text>
+            <Text style={[type.small, { marginTop: space.sm }]}>Podes girar à mesma, mas o bónus volta amanhã.</Text>
           ) : null}
         </View>
       </View>

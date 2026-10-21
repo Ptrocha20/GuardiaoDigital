@@ -8,7 +8,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, ScrollView, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { buildQuiz, sectorById } from '../../data/content';
-import { Button, GameHeader, Label, Pill, PressScale } from '../../components/ui';
+import { Button, GameHeader, Glitch, Label, Pill, PressScale } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { alpha, colors, fonts, radius, space, type } from '../../theme';
 
@@ -17,10 +17,10 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 
 function Option({ index, text, state, onPress, color }) {
   const tone = {
-    idle: { border: colors.border, bg: colors.surface, fg: colors.text, badge: colors.surface2, badgeFg: colors.textMuted },
-    correct: { border: colors.neon, bg: alpha(colors.neon, 0.12), fg: colors.text, badge: colors.neon, badgeFg: colors.onNeon },
-    wrong: { border: colors.danger, bg: alpha(colors.danger, 0.12), fg: colors.text, badge: colors.danger, badgeFg: colors.bg },
-    dim: { border: colors.border, bg: colors.surface, fg: colors.textFaint, badge: colors.surface2, badgeFg: colors.textFaint },
+    idle: { border: colors.borderStrong, bg: 'transparent', fg: colors.text, badge: 'transparent', badgeBorder: colors.borderStrong, badgeFg: color },
+    correct: { border: colors.neon, bg: alpha(colors.neon, 0.08), fg: colors.text, badge: colors.neon, badgeBorder: colors.neon, badgeFg: colors.onNeon },
+    wrong: { border: colors.danger, bg: alpha(colors.danger, 0.08), fg: colors.text, badge: colors.danger, badgeBorder: colors.danger, badgeFg: colors.onNeon },
+    dim: { border: colors.border, bg: 'transparent', fg: colors.textFaint, badge: 'transparent', badgeBorder: colors.border, badgeFg: colors.textFaint },
   }[state];
   return (
     <PressScale
@@ -28,13 +28,13 @@ function Option({ index, text, state, onPress, color }) {
       accessibilityLabel={`Opção ${LETTERS[index]}: ${text}`}
       style={{
         flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64,
-        borderRadius: radius.md, borderWidth: 1.5, borderColor: state === 'idle' ? tone.border : tone.border, backgroundColor: tone.bg,
+        borderRadius: radius.sm, borderWidth: 1, borderColor: tone.border, backgroundColor: tone.bg,
       }}
     >
-      <View style={{ width: 34, height: 34, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: state === 'idle' ? alpha(color, 0.14) : tone.badge }}>
-        {state === 'correct' ? <Icon name="check" size={18} color={tone.badgeFg} />
-          : state === 'wrong' ? <Icon name="x" size={18} color={tone.badgeFg} />
-          : <Text style={{ fontFamily: fonts.mono[700], color: state === 'idle' ? color : tone.badgeFg }}>{LETTERS[index]}</Text>}
+      <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: tone.badgeBorder, backgroundColor: tone.badge }}>
+        {state === 'correct' ? <Icon name="check" size={18} color={tone.badgeFg} strokeWidth={3} />
+          : state === 'wrong' ? <Icon name="x" size={18} color={tone.badgeFg} strokeWidth={3} />
+          : <Text style={{ fontFamily: fonts.mono[600], fontSize: 14, color: tone.badgeFg }}>{LETTERS[index]}</Text>}
       </View>
       <Text style={[type.body, { flex: 1, color: tone.fg }]}>{text}</Text>
     </PressScale>
@@ -107,20 +107,24 @@ export default function QuizScreen({ sectorId, doubleXp, onBack, onFinish }) {
     return 'dim';
   };
   const gotIt = selected === question.answer;
+  const verdictColor = gotIt ? colors.neon : colors.danger;
+  // Errado: texto em papel com desvio cromático (a cor sobre cor fica ilegível); a linha e o ícone dão o vermelho.
+  const verdictStyle = { fontFamily: fonts.display[800], fontSize: 28, lineHeight: 32, textTransform: 'uppercase', color: gotIt ? colors.neon : colors.text };
+  const verdict = gotIt ? 'Ameaça neutralizada!' : selected === -1 ? 'Tempo esgotado' : 'Quase…';
 
   return (
     <View style={{ flex: 1 }}>
       <GameHeader title={sector.name} onBack={onBack} right={doubleXp ? <Pill icon="zap" color={colors.violet}>x2</Pill> : <Pill icon="check">{correct}</Pill>} />
 
       <View style={{ paddingHorizontal: space.lg, gap: space.sm }}>
-        <View style={{ flexDirection: 'row', gap: 4 }}>
+        <View style={{ flexDirection: 'row', gap: 2 }}>
           {questions.map((_, i) => (
-            <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < index ? sector.color : i === index ? alpha(sector.color, 0.5) : colors.surface2 }} />
+            <View key={i} style={{ flex: 1, height: 4, backgroundColor: i < index ? sector.color : i === index ? alpha(sector.color, 0.45) : colors.borderStrong }} />
           ))}
         </View>
-        <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.surface2, overflow: 'hidden' }}>
+        <View style={{ height: 3, backgroundColor: colors.border, overflow: 'hidden' }}>
           <Animated.View style={{
-            height: '100%', borderRadius: 3,
+            height: '100%',
             width: timer.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
             backgroundColor: timer.interpolate({ inputRange: [0, 0.25, 0.5, 1], outputRange: [colors.danger, colors.danger, colors.amber, sector.color] }),
           }} />
@@ -129,23 +133,17 @@ export default function QuizScreen({ sectorId, doubleXp, onBack, onFinish }) {
 
       <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.md, paddingBottom: space.xxl }}>
         <Label color={sector.color}>Pergunta {index + 1} de {questions.length}</Label>
-        <Text style={[type.title, { marginBottom: space.sm }]}>{question.q}</Text>
+        <Text style={[type.heading, { fontSize: 22, lineHeight: 30, marginBottom: space.sm }]}>{question.q}</Text>
         {question.options.map((text, i) => (
           <Option key={`${index}-${i}`} index={i} text={text} state={stateFor(i)} color={sector.color} onPress={() => choose(i)} />
         ))}
 
         {answered ? (
-          <Animated.View style={{ gap: space.md, opacity: reveal, transform: [{ translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
-            <View style={{
-              padding: space.lg, borderRadius: radius.lg, gap: space.sm, borderWidth: 1,
-              backgroundColor: alpha(gotIt ? colors.neon : colors.danger, 0.08),
-              borderColor: alpha(gotIt ? colors.neon : colors.danger, 0.35),
-            }}>
+          <Animated.View style={{ gap: space.lg, marginTop: space.sm, opacity: reveal, transform: [{ translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
+            <View style={{ borderTopWidth: 2, borderTopColor: verdictColor, paddingTop: space.md, gap: space.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <Icon name={gotIt ? 'shield-check' : selected === -1 ? 'timer' : 'alert'} size={20} color={gotIt ? colors.neon : colors.danger} />
-                <Text style={[type.heading, { color: gotIt ? colors.neon : colors.danger }]}>
-                  {gotIt ? 'Ameaça neutralizada!' : selected === -1 ? 'Tempo esgotado' : 'Quase…'}
-                </Text>
+                <Icon name={gotIt ? 'shield-check' : selected === -1 ? 'timer' : 'alert'} size={22} color={verdictColor} />
+                {gotIt ? <Text style={verdictStyle}>{verdict}</Text> : <Glitch style={verdictStyle} offset={1}>{verdict}</Glitch>}
               </View>
               <Text style={type.body}>{question.explain}</Text>
             </View>

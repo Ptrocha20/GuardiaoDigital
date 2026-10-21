@@ -5,9 +5,9 @@ import { Animated, Easing, ScrollView, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { sectorById } from '../../data/content';
 import { achievementById, levelInfo, RANKS } from '../../data/progression';
-import { Button, Card, GlowCard, IconTile, Label } from '../../components/ui';
+import { Block, Button, Glitch, IconTile, Label, Readout } from '../../components/ui';
 import Icon from '../../components/Icon';
-import { alpha, colors, fonts, space, type } from '../../theme';
+import { alpha, colors, radius, space, type } from '../../theme';
 
 function headline(result) {
   const ratio = result.total ? result.correct / result.total : 0;
@@ -54,6 +54,7 @@ export default function ResultScreen({ result, summary, xpTotal, onAgain, onDone
   const sector = result.sectorId ? sectorById(result.sectorId) : null;
   const accent = sector?.color || (result.game === 'firewall' ? colors.danger : colors.cyan);
   const lvl = levelInfo(xpTotal);
+  const passed = !result.total || result.correct / result.total >= 0.5;
 
   useEffect(() => {
     const good = !result.total || result.correct / result.total >= 0.5;
@@ -61,49 +62,45 @@ export default function ResultScreen({ result, summary, xpTotal, onAgain, onDone
   }, [result]);
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1, padding: space.xl, gap: space.lg, justifyContent: 'center' }}>
-      <View style={{ alignItems: 'center', gap: space.sm }}>
+    <ScrollView contentContainerStyle={{ flexGrow: 1, padding: space.xl, gap: space.xl, justifyContent: 'center' }}>
+      <View style={{ gap: space.sm }}>
         <Label color={accent}>{sector ? sector.name : result.game === 'firewall' ? 'Firewall' : 'Caça ao Phishing'}</Label>
-        <Text style={[type.display, { textAlign: 'center' }]}>{title}</Text>
-        <Text style={[type.bodyMuted, { textAlign: 'center' }]}>{subtitle}</Text>
+        {/* Quanto pior o resultado, mais forte a interferência. */}
+        <Glitch style={[type.display, { fontSize: 56, lineHeight: 62 }]} offset={passed ? 1.5 : 3}>{title}</Glitch>
+        <Text style={type.bodyMuted}>{subtitle}</Text>
       </View>
 
       {summary.stars !== null ? (
-        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', gap: space.md, height: 70 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md, height: 70 }}>
           {[0, 1, 2].map((i) => <BigStar key={i} filled={i < summary.stars} delay={400 + i * 250} />)}
         </View>
       ) : null}
 
-      <View style={{ flexDirection: 'row', gap: space.md }}>
-        <Card style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-          <Text style={{ fontFamily: fonts.mono[700], fontSize: 28, color: colors.text }}>
-            {result.game === 'firewall' ? result.score : `${result.correct}/${result.total}`}
-          </Text>
-          <Text style={type.small}>{result.game === 'firewall' ? 'pontos' : 'certas'}</Text>
-        </Card>
-        <Card style={{ flex: 1, alignItems: 'center', gap: 4 }} accent={colors.neon}>
-          <Text style={{ fontFamily: fonts.mono[700], fontSize: 28, color: colors.neon }}>+{xp}</Text>
-          <Text style={type.small}>XP{result.doubleXp ? ' (x2)' : ''}</Text>
-        </Card>
+      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border }}>
+        <Readout
+          value={result.game === 'firewall' ? result.score : `${result.correct}/${result.total}`}
+          label={result.game === 'firewall' ? 'pontos' : 'certas'}
+          style={{ flex: 1, paddingVertical: space.lg }}
+        />
+        <View style={{ width: 1, backgroundColor: colors.border }} />
+        <Readout value={`+${xp}`} label={`XP${result.doubleXp ? ' (x2)' : ''}`} color={colors.neon} style={{ flex: 1, paddingVertical: space.lg, paddingLeft: space.lg }} />
       </View>
 
       {summary.levelUp ? (
-        <GlowCard color={colors.neon}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <IconTile name="sparkles" color={colors.neon} size={52} />
-            <View style={{ flex: 1 }}>
-              <Label color={colors.neon}>Subiste de nível!</Label>
-              <Text style={type.title}>Nível {summary.levelUp}</Text>
-              <Text style={type.small}>Patente: {lvl.rank}{RANKS.indexOf(lvl.rank) > 0 && summary.levelUp % 2 === 1 ? ' (nova!)' : ''}</Text>
-            </View>
+        <Block color={colors.neon} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Label color={colors.onNeon}>Subiste de nível!</Label>
+            <Text style={[type.display, { fontSize: 48, lineHeight: 52, color: colors.onNeon }]}>Nível {summary.levelUp}</Text>
+            <Text style={[type.small, { color: colors.onNeon }]}>Patente: {lvl.rank}{RANKS.indexOf(lvl.rank) > 0 && summary.levelUp % 2 === 1 ? ' (nova!)' : ''}</Text>
           </View>
-        </GlowCard>
+          <Icon name="sparkles" size={36} color={colors.onNeon} />
+        </Block>
       ) : null}
 
       {summary.newAchievements.map((id) => {
         const a = achievementById(id);
         return (
-          <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: 18, borderWidth: 1, borderColor: alpha(colors.amber, 0.5), backgroundColor: alpha(colors.amber, 0.08) }}>
+          <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.sm, borderWidth: 1, borderColor: alpha(colors.amber, 0.5), backgroundColor: alpha(colors.amber, 0.06) }}>
             <IconTile name={a.icon} color={colors.amber} />
             <View style={{ flex: 1 }}>
               <Label color={colors.amber}>Conquista desbloqueada</Label>
@@ -114,7 +111,7 @@ export default function ResultScreen({ result, summary, xpTotal, onAgain, onDone
         );
       })}
 
-      <View style={{ gap: space.md, marginTop: space.md }}>
+      <View style={{ gap: space.md }}>
         <Button color={accent} icon="spin" onPress={onAgain}>Jogar outra vez</Button>
         <Button variant="secondary" onPress={onDone}>Continuar</Button>
       </View>

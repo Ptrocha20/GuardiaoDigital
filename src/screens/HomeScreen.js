@@ -6,10 +6,10 @@ import { useAuth } from '../data/AuthContext';
 import { useProgress } from '../data/ProgressContext';
 import { PACKETS, SECTORS } from '../data/content';
 import { currentStreak, dayKey, isUnlocked, levelInfo } from '../data/progression';
-import { Button, Card, GlowCard, IconTile, Label, Pill, ProgressBar, Stars } from '../components/ui';
+import { Block, Button, Card, Label, Pill, PressScale, ProgressBar, Row, Rows, Stars } from '../components/ui';
 import LevelRing from '../components/LevelRing';
 import Icon from '../components/Icon';
-import { colors, space, type } from '../theme';
+import { alpha, colors, fonts, radius, space, type } from '../theme';
 
 const TIPS = PACKETS.filter((p) => p.safe);
 
@@ -27,86 +27,77 @@ export default function HomeScreen({ onPlayQuiz, onOpen }) {
   const nextStars = progress.stars[next.id] || 0;
   const tip = tipOfTheDay();
 
+  // O bilhete da roleta só é botão enquanto há giro disponível; depois fica apagado.
+  const ticketStyle = {
+    flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.sm,
+    borderWidth: 1, borderStyle: 'dashed', borderColor: spinAvailable ? colors.violet : colors.borderStrong,
+  };
+  const ticket = (
+    <>
+      <Icon name="dice" size={26} color={colors.violet} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Label color={colors.violet}>Roleta diária</Label>
+        <Text style={type.heading}>{spinAvailable ? 'Gira e ganha XP a dobrar' : 'Já giraste hoje'}</Text>
+        <Text style={type.small}>{spinAvailable ? 'Um setor ao calhas, recompensa x2.' : 'Volta amanhã para nova rodada.'}</Text>
+      </View>
+      {spinAvailable ? <Icon name="chevron" color={colors.violet} /> : <Icon name="check" color={colors.textFaint} />}
+    </>
+  );
+
   return (
-    <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.lg, paddingBottom: space.xxl }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flex: 1 }}>
-          <Label>// agente</Label>
-          <Text style={type.title} numberOfLines={1}>Olá, {user.name}</Text>
-        </View>
+    <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
+        <Text style={[type.title, { flex: 1, fontSize: 30, lineHeight: 34 }]} numberOfLines={1}>Olá, {user.name}</Text>
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <Pill icon="flame" color={streak ? colors.amber : colors.textFaint}>{streak}</Pill>
           <Pill icon="zap">{progress.xp}</Pill>
         </View>
       </View>
 
-      <GlowCard color={colors.neon}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
-          <LevelRing level={lvl.level} progress={lvl.progress} />
-          <View style={{ flex: 1, gap: space.sm }}>
-            <Label color={colors.neon}>Patente</Label>
-            <Text style={type.title}>{lvl.rank}</Text>
-            <ProgressBar value={lvl.progress} />
-            <Text style={type.small}>{lvl.needed - lvl.into} XP para o nível {lvl.level + 1}</Text>
-          </View>
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
+        <LevelRing level={lvl.level} progress={lvl.progress} size={84} />
+        <View style={{ flex: 1, gap: space.sm }}>
+          <Label>Patente</Label>
+          <Text style={type.title}>{lvl.rank}</Text>
+          <ProgressBar value={lvl.progress} segments={20} />
+          <Text style={type.small}>{lvl.needed - lvl.into} XP para o nível {lvl.level + 1}</Text>
         </View>
-      </GlowCard>
+      </Card>
 
       <View style={{ gap: space.sm }}>
         <Label>Próxima missão</Label>
-        <Card accent={next.color} onPress={() => onPlayQuiz(next.id)}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <IconTile name={next.icon} color={next.color} size={52} />
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={type.heading}>{next.name}</Text>
-              <Text style={type.small}>{next.tagline}</Text>
-              <Stars count={nextStars} size={14} />
+        <Block color={next.color} onPress={() => onPlayQuiz(next.id)} style={{ gap: space.xs }}>
+          <Label color={colors.onNeon}>Setor {String(SECTORS.indexOf(next) + 1).padStart(2, '0')}</Label>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md }}>
+            <View style={{ flex: 1, gap: space.xs }}>
+              <Text style={[type.display, { fontSize: 40, lineHeight: 44, color: colors.onNeon }]}>{next.name}</Text>
+              <Text style={[type.body, { fontFamily: fonts.sans[500], color: colors.onNeon }]}>{next.tagline}</Text>
+              <Stars count={nextStars} size={16} color={colors.onNeon} empty={alpha(colors.onNeon, 0.3)} />
             </View>
-            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: next.color, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="play" size={20} color={colors.onNeon} fill={colors.onNeon} />
+            <View style={{ width: 48, height: 48, borderRadius: radius.sm, backgroundColor: colors.onNeon, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="play" size={20} color={next.color} fill={next.color} />
             </View>
           </View>
-        </Card>
+        </Block>
       </View>
 
-      <GlowCard color={colors.violet} onPress={spinAvailable ? () => onOpen('roulette') : undefined}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-          <IconTile name="dice" color={colors.violet} size={52} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <Label color={colors.violet}>Roleta diária</Label>
-            <Text style={type.heading}>{spinAvailable ? 'Gira e ganha XP a dobrar' : 'Já giraste hoje'}</Text>
-            <Text style={type.small}>{spinAvailable ? 'Um setor ao calhas, recompensa x2.' : 'Volta amanhã para nova rodada.'}</Text>
-          </View>
-          {spinAvailable ? <Icon name="chevron" color={colors.violet} /> : <Icon name="check" color={colors.textFaint} />}
-        </View>
-      </GlowCard>
+      {spinAvailable
+        ? <PressScale onPress={() => onOpen('roulette')} style={ticketStyle}>{ticket}</PressScale>
+        : <View style={ticketStyle}>{ticket}</View>}
 
       <View style={{ gap: space.sm }}>
         <Label>Arcada</Label>
-        <View style={{ flexDirection: 'row', gap: space.md }}>
-          <Card containerStyle={{ flex: 1 }} style={{ flex: 1, gap: space.sm }} accent={colors.danger} onPress={() => onOpen('firewall')}>
-            <IconTile name="shield" color={colors.danger} />
-            <Text style={type.heading}>Firewall</Text>
-            <Text style={type.small}>Recorde: {progress.best.firewall}</Text>
-          </Card>
-          <Card containerStyle={{ flex: 1 }} style={{ flex: 1, gap: space.sm }} accent={colors.cyan} onPress={() => onOpen('phishing')}>
-            <IconTile name="mail" color={colors.cyan} />
-            <Text style={type.heading}>Caça ao Phishing</Text>
-            <Text style={type.small}>Recorde: {progress.best.phishing}</Text>
-          </Card>
-        </View>
+        <Rows>
+          <Row icon="shield" color={colors.danger} title="Firewall" subtitle={`Recorde: ${progress.best.firewall}`} onPress={() => onOpen('firewall')} />
+          <Row icon="mail" color={colors.cyan} title="Caça ao Phishing" subtitle={`Recorde: ${progress.best.phishing}`} onPress={() => onOpen('phishing')} />
+        </Rows>
       </View>
 
-      <Card>
-        <View style={{ flexDirection: 'row', gap: space.md }}>
-          <Icon name="info" color={colors.cyan} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <Label color={colors.cyan}>Dica do dia</Label>
-            <Text style={type.heading}>{tip.text}</Text>
-            <Text style={type.bodyMuted}>{tip.why}</Text>
-          </View>
-        </View>
-      </Card>
+      <View style={{ gap: space.xs }}>
+        <Label color={colors.cyan}>Dica do dia</Label>
+        <Text style={[type.heading, { fontSize: 20, lineHeight: 27 }]}>{tip.text}</Text>
+        <Text style={type.bodyMuted}>{tip.why}</Text>
+      </View>
 
       {progress.stats.games === 0 ? (
         <Button icon="play" onPress={() => onPlayQuiz('phishing')}>Primeira missão: Phishing</Button>
